@@ -1,4 +1,4 @@
-import { Form, ActionPanel, Action, showToast, Toast } from "@raycast/api";
+import { Form, ActionPanel, Action, showToast, Toast, closeMainWindow } from "@raycast/api";
 import { exec } from "child_process";
 import useDevices from "./use-devices";
 import { getAdbDir, getScrcpyDir } from "./utils";
@@ -14,6 +14,7 @@ type Values = {
   alwaysOnTop: boolean;
   audioCodec: string;
   moreOptions: string;
+  closeWindow: boolean;
 };
 
 export default function Command() {
@@ -33,7 +34,8 @@ export default function Command() {
         --audio-codec=${values["audioCodec"]} \
         -m ${values["size"]} \
         -s ${serial} \
-        ${values["moreOptions"]}`,
+        ${values["moreOptions"]}
+        &`,
       {
         env: {
           ...process.env,
@@ -50,13 +52,17 @@ export default function Command() {
         }
       },
     );
+
+    if (values["closeWindow"] == true) {
+      closeMainWindow();
+    }
   }
 
   return (
     <Form
       actions={
         <ActionPanel>
-          <Action.SubmitForm title="Mirror!" onSubmit={handleSubmit} />
+          <Action.SubmitForm title="Run!" onSubmit={handleSubmit} />
         </ActionPanel>
       }
     >
@@ -74,8 +80,8 @@ export default function Command() {
       </Form.Dropdown>
 
       <Form.Dropdown id="size" title="Screen Size" storeValue>
-        <Form.Dropdown.Item value="1024" title="1024" />
         <Form.Dropdown.Item value="0" title="Device size" />
+        <Form.Dropdown.Item value="1024" title="1024" />
       </Form.Dropdown>
 
       <Form.Separator />
@@ -87,6 +93,7 @@ export default function Command() {
       <Form.Checkbox id="hidKeyboard" defaultValue={true} label="HID keyboard" storeValue />
       <Form.Checkbox id="hidMouse" defaultValue={false} label="HID mouse" storeValue />
       <Form.Checkbox id="alwaysOnTop" defaultValue={false} label="Always on top" storeValue />
+      <Form.Checkbox id="closeWindow" defaultValue={false} label="Close window after mirror" storeValue />
       <Form.Dropdown id="audioCodec" title="Audio Codec" storeValue>
         <Form.Dropdown.Item value="opus" title="opus" />
         <Form.Dropdown.Item value="aac" title="aac" />
